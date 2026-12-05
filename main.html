@@ -6,28 +6,43 @@
 <title>Vista Studio</title>
 <style>
   :root{
-    --bg:#0c0e12;
-    --card:rgba(255,255,255,0.045);
-    --card-2:rgba(255,255,255,0.07);
-    --border:rgba(255,255,255,0.08);
-    --text:#eef1f5;
-    --sub:#9aa4b0;
-    --faint:#66707c;
-    --accent:#6db9ff;
-    --accent-soft:rgba(109,185,255,0.14);
-    --shadow:0 12px 32px rgba(0,0,0,0.30);
+    --bg:#0a0a0a;
+    --bg-soft:#16181c;
+    --card:#16181c;
+    --card-2:#1f2227;
+    --line:rgba(255,255,255,0.08);
+    --line-soft:rgba(255,255,255,0.05);
+    --text:#e7e9ea;
+    --sub:#71767b;
+    --faint:#565b61;
+    --accent:#4d9eff;
+    --accent-soft:rgba(77,158,255,0.14);
+    --letter:#1c1b18;
+    --glow1:rgba(77,158,255,0.08);
+    --glow2:rgba(120,120,160,0.06);
+    --shadow:0 8px 24px rgba(0,0,0,0.35);
+    --inset:inset 0 1px 0 rgba(255,255,255,0.05);
   }
   body.light{
-    --bg:#f4f5f7;
-    --card:rgba(255,255,255,0.72);
-    --card-2:rgba(255,255,255,0.9);
-    --border:rgba(15,23,42,0.08);
-    --text:#161a20;
+    --bg:#f7f7f7;
+    --bg-soft:#ffffff;
+    --card:#ffffff;
+    --card-2:#f0f1f3;
+    --line:rgba(15,23,42,0.10);
+    --line-soft:rgba(15,23,42,0.06);
+    --text:#0f1419;
     --sub:#5a6572;
-    --faint:#8a94a1;
-    --shadow:0 12px 30px rgba(20,30,50,0.10);
+    --faint:#8b95a1;
+    --accent:#1d9bf0;
+    --accent-soft:rgba(29,155,240,0.10);
+    --letter:#fbf8f1;
+    --glow1:rgba(77,158,255,0.10);
+    --glow2:rgba(120,120,160,0.08);
+    --shadow:0 8px 24px rgba(20,30,50,0.10);
+    --inset:inset 0 1px 0 rgba(255,255,255,0.6);
   }
   *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  [hidden]{ display:none !important; }
   html,body{ height:100%; }
   body{
     margin:0; background:var(--bg); color:var(--text);
@@ -36,112 +51,257 @@
   }
   body::before{
     content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:radial-gradient(120% 60% at 50% -10%, rgba(109,185,255,0.12), transparent 60%);
+    background:
+      radial-gradient(110% 50% at 50% -12%, var(--glow1), transparent 60%),
+      radial-gradient(70% 40% at 100% 100%, var(--glow2), transparent 60%);
   }
   #app{ position:relative; z-index:1; height:100%; display:flex; flex-direction:column; }
+  .bg-particles{ position:fixed; inset:0; z-index:0; pointer-events:none; }
   .wrap{ width:100%; max-width:580px; margin:0 auto; }
 
   .glass{
-    background:var(--card); border:1px solid var(--border); border-radius:22px;
-    box-shadow:var(--shadow); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    background:var(--card); border:1px solid var(--line-soft); border-radius:20px;
+    box-shadow:var(--shadow);
   }
 
   .pill{
-    appearance:none; border:1px solid var(--border); cursor:pointer;
+    appearance:none; border:1px solid var(--line-soft); cursor:pointer;
     border-radius:9999px; padding:11px 18px; font-size:14px; font-weight:500;
     color:var(--text); background:var(--card-2);
-    display:inline-flex; align-items:center; gap:6px; justify-content:center;
+    display:inline-flex; align-items:center; gap:7px; justify-content:center;
     transition:transform .16s ease, opacity .16s ease, background .2s ease;
   }
   .pill:active{ transform:scale(0.96); opacity:0.85; }
-  .pill.primary{ background:var(--accent); border-color:transparent; color:#06121d; font-weight:600; }
-  .pill.sm{ padding:8px 14px; font-size:13px; }
+  .pill.primary{ background:var(--accent); border-color:transparent; color:#fff; font-weight:600; }
+  .pill.sm{ padding:9px 15px; font-size:13px; }
+  .pill.on{ background:var(--accent-soft); border-color:transparent; color:var(--accent); }
   .icon-btn{
-    width:40px; height:40px; border-radius:50%; border:1px solid var(--border);
+    width:42px; height:42px; border-radius:50%; border:1px solid var(--line-soft);
     background:var(--card-2); color:var(--sub); cursor:pointer; font-size:17px;
     display:inline-flex; align-items:center; justify-content:center;
-    transition:transform .16s ease;
+    box-shadow:var(--inset); transition:transform .16s ease,color .2s ease;
   }
   .icon-btn:active{ transform:scale(0.94); }
+  .glass-btn{
+    background:rgba(130,140,150,0.14);
+    backdrop-filter:blur(12px); -webkit-backdrop-filter:blur(12px);
+    border:1px solid var(--line);
+  }
 
   .viewport{ flex:1; min-height:0; overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; }
-  .page{ padding:28px 20px 120px; display:none; }
-  .page.active{ display:block; }
+  .page{ padding:30px 20px 130px; display:none; }
+  .page.active{ display:block; animation:fade .25s ease; }
+  @keyframes fade{ from{ opacity:0; transform:translateY(6px);} to{ opacity:1; transform:none;} }
 
-  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:30px; }
-  .eyebrow{ font-size:13px; letter-spacing:0.22em; color:var(--sub); font-weight:600; }
-  .lead{ color:var(--sub); font-size:15px; line-height:1.6; margin:0 0 30px; }
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:26px; }
+  .eyebrow{ font-size:13px; letter-spacing:0.24em; color:var(--sub); font-weight:600; }
+  .lead{ color:var(--sub); font-size:15px; line-height:1.7; margin:0 0 28px; }
+  .clock{
+    font-size:22px; font-weight:700; letter-spacing:0.02em;
+    color:var(--text); font-variant-numeric:proportional-nums;
+    font-family:"SF Pro Rounded","Arial Rounded MT Bold","Helvetica Rounded",-apple-system,"PingFang SC","Helvetica Neue",sans-serif;
+  }
+  .clock small{ font-size:12px; font-weight:500; color:var(--sub); margin-left:6px; }
 
-  /* 首页两列入口 */
-  .entries{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+  /* 首页入口（信息流卡片） */
+  .entries{ display:flex; flex-direction:column; gap:12px; }
   .entry{
-    text-align:center; cursor:pointer;
-    background:var(--card); border:1px solid var(--border); border-radius:24px;
-    padding:28px 16px; display:flex; flex-direction:column; align-items:center; gap:14px;
-    box-shadow:var(--shadow); transition:transform .16s ease, background .2s ease;
+    text-align:left; cursor:pointer; width:100%;
+    background:var(--card); border:1px solid var(--line-soft); border-radius:20px;
+    padding:20px 18px; display:flex; flex-direction:row; align-items:center; gap:16px;
+    transition:transform .16s ease, background .2s ease;
   }
-  .entry:active{ transform:scale(0.97); }
+  .entry:active{ transform:scale(0.985); }
   .entry-icon{
-    width:54px; height:54px; border-radius:18px;
-    background:var(--accent-soft); display:flex; align-items:center; justify-content:center; font-size:26px;
+    width:52px; height:52px; border-radius:50%; flex-shrink:0;
+    background:var(--card-2); display:flex; align-items:center; justify-content:center;
+    color:var(--accent);
   }
-  .entry-title{ font-size:15px; font-weight:600; }
-  .entry-desc{ font-size:12px; color:var(--sub); }
+  .entry-icon svg{ width:24px; height:24px; }
+  .entry-title{ font-size:16px; font-weight:600; margin-bottom:3px; }
+  .entry-desc{ font-size:13px; color:var(--sub); }
 
   /* 编辑器 */
   .editor{ display:flex; flex-direction:column; gap:16px; }
-  .audio-card{ padding:16px; }
-  .audio-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
-  .audio-top .label-txt{ font-weight:600; font-size:15px; display:flex; align-items:center; gap:8px; }
-  .state-dot{ width:7px; height:7px; border-radius:50%; background:var(--faint); }
-  .state-dot.on{ background:var(--accent); box-shadow:0 0 8px var(--accent); }
-  .spectrum{ width:100%; height:110px; border-radius:16px; background:rgba(127,127,127,0.08); display:block; }
-  .chips{ display:flex; flex-wrap:wrap; gap:8px; }
+  .wave-card{ padding:14px; }
+  .write-card{ padding:6px 4px 0; }
+  .spectrum{ width:100%; height:130px; border-radius:16px; background:var(--bg-soft); display:block; }
   .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
 
   textarea#textInput{
-    flex:1; min-height:180px; width:100%; resize:none;
+    flex:1; min-height:220px; width:100%; resize:none;
     background:transparent; border:none; outline:none;
-    color:var(--text); font-size:17px; line-height:1.85; padding:6px 4px;
+    color:var(--text); font-size:18px; line-height:1.95; padding:6px 4px;
   }
   textarea#textInput::placeholder{ color:var(--faint); }
-  .toolbar{ display:flex; flex-wrap:wrap; gap:8px; }
-  .graph{ width:100%; height:120px; border-radius:18px; background:rgba(127,127,127,0.08); }
-
-  .field{ display:flex; flex-direction:column; gap:14px; }
-  .text-input{
-    background:var(--card-2); border:1px solid var(--border); border-radius:9999px;
-    color:var(--text); padding:13px 18px; font-size:14px; outline:none;
+  .title-input{
+    width:100%; background:transparent; border:none; outline:none;
+    color:var(--text); font-size:22px; font-weight:600; line-height:1.4; padding:6px 4px 0;
   }
-  input[type=color]{ width:50px; height:50px; border:none; background:transparent; cursor:pointer; border-radius:15px; }
-  .color-list{ display:flex; flex-wrap:wrap; gap:10px; }
-  .swatch{ width:46px; height:46px; border-radius:15px; border:1px solid var(--border); }
+  .title-input::placeholder{ color:var(--faint); font-weight:500; }
+  .write-foot{ display:flex; justify-content:flex-end; margin-top:8px; }
+
+  /* 帖子卡片（信息流） */
+  .snap-list{ display:flex; flex-direction:column; gap:12px; margin-top:18px; }
+  .post{ background:var(--card); border:1px solid var(--line-soft); border-radius:20px; padding:16px; }
+  .post-head{ display:flex; align-items:flex-start; gap:10px; }
+  .post-meta{ flex:1; min-width:0; }
+  .post-name{ font-size:16px; font-weight:600; line-height:1.4; overflow:hidden; }
+  .post-sub{ font-size:12px; color:var(--sub); margin-top:3px; }
+  .post-body{ font-size:15px; line-height:1.7; margin:12px 0 0; white-space:pre-wrap; word-break:break-word; }
+  .post-foot{ display:flex; justify-content:space-between; align-items:center; gap:10px; margin-top:12px; }
+  .post-time{ font-size:12px; color:var(--sub); font-variant-numeric:tabular-nums; }
+  .post-loc{ font-size:12px; color:var(--faint); }
+  .post-weather{ font-size:12px; color:var(--sub); }
+  .post-side{ display:inline-flex; align-items:center; gap:10px; }
+  .post-no{ display:inline-block; font-size:11px; letter-spacing:0.06em; color:var(--faint); margin-bottom:3px; }
+  .snap-del{
+    appearance:none; background:transparent; border:none; cursor:pointer;
+    color:var(--faint); font-size:13px; width:28px; height:28px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+    transition:color .16s ease, background .16s ease;
+  }
+  .snap-del:active{ color:var(--text); background:var(--card-2); }
+  .snap-empty{ color:var(--faint); font-size:13px; padding:6px 2px; }
+
+  /* 邮票 */
+  .stamp{
+    position:relative; display:inline-block; border-radius:4px;
+  }
+  .stamp::after{
+    content:""; position:absolute; inset:0; pointer-events:none;
+    background:
+      radial-gradient(circle 3.5px at 5.5px 0, var(--bg) 3.5px, transparent 4px) top / 11px 7px repeat-x,
+      radial-gradient(circle 3.5px at 5.5px 100%, var(--bg) 3.5px, transparent 4px) bottom / 11px 7px repeat-x,
+      radial-gradient(circle 3.5px at 0 5.5px, var(--bg) 3.5px, transparent 4px) left / 7px 11px repeat-y,
+      radial-gradient(circle 3.5px at 100% 5.5px, var(--bg) 3.5px, transparent 4px) right / 7px 11px repeat-y;
+  }
+  .stamp img{ display:block; width:100%; aspect-ratio:3/4; object-fit:cover; border-radius:4px; }
+  .stamp.mini{ width:56px; }
+  .stamp-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:20px; }
+  .stamp-cell{ position:relative; }
+  .stamp-cell .stamp{ width:100%; }
+  .stamp-cell.selected .stamp{ outline:2px solid var(--accent); outline-offset:3px; border-radius:3px; }
+  .stamp-cell .snap-del{ position:absolute; top:-8px; right:-6px; background:var(--card-2); }
+  .write-stamp{ display:flex; align-items:center; gap:12px; padding:4px 4px 0; }
+  .write-stamp-ops{ display:flex; gap:8px; flex-wrap:wrap; }
+
+  /* 信封样式（贴了邮票的记录） */
+  .post.letter{
+    position:relative; background:var(--letter); border-color:var(--line-soft);
+    border-radius:14px; padding:22px 18px 18px; overflow:hidden;
+    box-shadow:var(--inset);
+  }
+  .env-flap{ position:absolute; top:0; left:0; width:100%; height:92px; pointer-events:none; }
+  .post.letter .post-head{ position:relative; z-index:1; display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+  .post.letter .post-name{ font-size:20px; }
+  .post.letter .post-body{ position:relative; z-index:1; line-height:1.9; margin-top:14px; }
+  .post.letter .post-foot{ position:relative; z-index:1; }
+  .post.letter .post-side{ margin-right:30px; }
+  .post.letter .letter-stamp{ width:52px; flex-shrink:0; margin:0; z-index:2; }
+  .post.letter .snap-del{ position:absolute; bottom:12px; right:14px; z-index:2; }
+
+  /* 叠放视图 */
+  .snap-list.stack{ position:relative; }
+  .snap-list.stack .post{
+    margin-top:-150px; box-shadow:0 12px 28px rgba(0,0,0,0.35);
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .snap-list.stack .post:first-child{ margin-top:0; }
+  .post.front{ animation:frontUp .38s cubic-bezier(.2,.7,.25,1); }
+  @keyframes frontUp{
+    from{ transform:translate(22px, 18px) scale(.95); }
+    to{ transform:translate(0, 0) scale(1); }
+  }
+
+  /* 删除粒子消散 */
+  .post.removing{ opacity:0; transform:scale(.92) rotate(-1.5deg); transition:opacity .5s ease, transform .5s ease; }
+  .particle{ position:fixed; border-radius:50%; pointer-events:none; z-index:60; }
+
+  /* 裁剪弹层 */
+  .crop-overlay{
+    position:fixed; inset:0; z-index:50; display:flex; flex-direction:column;
+    background:rgba(0,0,0,0.94); padding:24px 20px calc(24px + env(safe-area-inset-bottom));
+  }
+  .crop-stage{ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; min-height:0; }
+  .crop-frame{
+    position:relative; width:min(76vw, 300px); aspect-ratio:3/4; overflow:hidden;
+    border-radius:6px; background:#111; border:1px solid var(--line); touch-action:none;
+  }
+  #cropImg{
+    position:absolute; left:50%; top:50%; transform-origin:center center;
+    user-select:none; -webkit-user-drag:none; pointer-events:none; max-width:none;
+  }
+  .crop-hint{ color:var(--sub); font-size:13px; margin:0; }
+  .crop-actions{ display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+  .crop-zoom{ display:flex; gap:8px; }
+
+  /* 属地选择 */
+  .write-meta{ display:flex; flex-wrap:wrap; gap:10px; margin:10px 4px 0; }
+  .loc-pick.picked, .weather-pick.picked{ color:var(--accent); border-color:var(--accent); }
+  .loc-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+  .loc-title{ font-size:16px; font-weight:600; color:var(--text); }
+  .loc-grid{ flex:1; overflow-y:auto; display:flex; flex-direction:column; gap:20px; padding-bottom:20px; }
+  .loc-group-title{ font-size:13px; font-weight:600; color:var(--sub); margin:2px 0 10px; }
+  .loc-row{ display:flex; flex-wrap:wrap; gap:10px; }
+  .loc-cell{
+    appearance:none; cursor:pointer; border:1px solid var(--line-soft); background:var(--card-2);
+    color:var(--sub); font-size:13px; padding:9px 14px; border-radius:9999px;
+  }
+  .loc-cell.selected{ border-color:var(--accent); color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); }
+
+  /* 单条聚焦详情 */
+  .detail-overlay{ position:fixed; inset:0; z-index:60; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(to top right, #0b1322 0%, #0a0e16 52%, #080808 100%); }
+  .detail-mask{ position:absolute; inset:0; }
+  .detail-card-wrap{ position:relative; z-index:1; width:100%; max-width:420px; }
+  .detail-card{ position:relative; animation:detailIn .28s cubic-bezier(.2,.7,.25,1); }
+  @keyframes detailIn{ from{ opacity:0; transform:translateY(16px) scale(.96); } to{ opacity:1; transform:none; } }
+  .detail-close{
+    appearance:none; position:absolute; top:12px; right:12px; z-index:3;
+    background:transparent; border:none; cursor:pointer; color:var(--faint);
+    font-size:14px; width:30px; height:30px; border-radius:50%;
+    display:inline-flex; align-items:center; justify-content:center;
+  }
+  .detail-close:active{ color:var(--text); background:var(--card-2); }
+
+  /* 右下角悬浮音源胶囊 */
+  .sound-fab{
+    position:fixed; right:18px; bottom:calc(96px + env(safe-area-inset-bottom)); z-index:30;
+    display:inline-flex; align-items:center; gap:8px; cursor:pointer;
+    border:1px solid var(--line-soft); border-radius:9999px; padding:12px 18px;
+    background:var(--card-2); color:var(--text); font-size:14px; font-weight:500;
+    box-shadow:var(--shadow);
+    transition:transform .16s ease, background .2s ease; touch-action:pan-x;
+  }
+  .sound-fab:active{ transform:scale(0.96); }
+  .sound-fab svg{ width:18px; height:18px; color:var(--accent); }
+  .sound-fab .fab-dot{ width:6px; height:6px; border-radius:50%; background:var(--faint); }
+  .sound-fab.playing .fab-dot{ background:var(--accent); box-shadow:0 0 8px var(--accent); }
+
+  /* 首页氛围 */
+  .hero{ position:relative; margin-bottom:30px; }
+  .hero-wave{ width:100%; height:64px; opacity:.45; margin:18px 0 4px; }
+  .hero-wave path{ fill:none; stroke:var(--accent); stroke-width:1.6; stroke-linecap:round; }
 
   /* 底部导航 */
-  .tabbar{ flex-shrink:0; padding:10px 18px calc(16px + env(safe-area-inset-bottom)); }
+  .tabbar{ flex-shrink:0; padding:12px 18px calc(18px + env(safe-area-inset-bottom)); touch-action:pan-y; }
   .tabbar-inner{
     max-width:580px; margin:0 auto; display:flex; justify-content:space-around; align-items:center;
-    border-radius:9999px; padding:8px 8px;
+    background:var(--card-2); border:1px solid var(--line-soft); border-radius:9999px; padding:6px;
   }
   .tab{
     appearance:none; background:transparent; border:none; cursor:pointer;
-    color:var(--faint); font-size:12px; font-weight:500; padding:9px 11px; border-radius:9999px;
-    display:flex; flex-direction:column; align-items:center; gap:3px; min-width:64px;
+    color:var(--sub); font-size:12px; font-weight:500; padding:12px 18px; border-radius:9999px;
+    display:flex; flex-direction:column; align-items:center; gap:4px; min-width:72px;
     transition:color .18s ease, background .18s ease;
   }
-  .tab .ico{ font-size:18px; }
+  .tab .ico{ width:22px; height:22px; }
+  .tab .ico svg{ width:22px; height:22px; }
   .tab.active{ color:var(--accent); background:var(--accent-soft); }
-
-  /* 摄像头浮层 */
-  .cam-overlay{
-    position:fixed; inset:0; z-index:50; background:rgba(0,0,0,0.86);
-    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:24px;
-  }
-  .cam-overlay video{ width:100%; max-width:360px; aspect-ratio:4/3; min-height:240px; background:#000; border-radius:22px; transform:scaleX(-1); object-fit:cover; }
-  .cam-actions{ display:flex; gap:12px; }
 </style>
 </head>
 <body>
+<canvas id="bgParticles" class="bg-particles" aria-hidden="true"></canvas>
 <div id="app">
 
   <main class="viewport" id="viewport">
@@ -151,22 +311,32 @@
       <div class="wrap">
         <div class="topbar">
           <div class="eyebrow">VISTA STUDIO</div>
-          <button class="icon-btn" onclick="toggleDark()" title="切换深浅">🌙</button>
+          <div class="row" style="gap:12px;">
+            <span class="clock"></span>
+            <button class="icon-btn" onclick="toggleDark()" title="切换深浅">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>
+            </button>
+          </div>
         </div>
-        <p class="lead">写文字、收色貌，听一段环境音。</p>
+        <p class="lead">Enjoy the Moment</p>
+        <svg class="hero-wave" viewBox="0 0 320 64" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 32 Q 20 12, 40 32 T 80 32 T 120 32 T 160 32 T 200 32 T 240 32 T 280 32 T 320 32"/>
+        </svg>
         <div class="entries">
           <button class="entry" onclick="switchPage('editor')">
-            <span class="entry-icon">✏️</span>
+            <span class="entry-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </span>
             <span>
               <div class="entry-title">新建文本</div>
-              <div class="entry-desc">文案 · 随笔 · 短诗</div>
             </span>
           </button>
-          <button class="entry" onclick="switchPage('color')">
-            <span class="entry-icon">🎨</span>
+          <button class="entry" onclick="switchPage('stamps')">
+            <span class="entry-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 14h16"/></svg>
+            </span>
             <span>
-              <div class="entry-title">色貌样本</div>
-              <div class="entry-desc">收集喜欢的配色</div>
+              <div class="entry-title">邮票册</div>
             </span>
           </button>
         </div>
@@ -176,78 +346,179 @@
     <!-- 编辑器 -->
     <section id="page-editor" class="page">
       <div class="wrap">
+        <div class="topbar">
+          <div class="eyebrow">WRITE</div>
+          <span class="clock"></span>
+        </div>
         <div class="editor">
 
-          <div class="audio-card glass">
-            <div class="audio-top">
-              <span class="label-txt"><span>🎧</span> 白噪音</span>
-              <span class="row" style="gap:8px;">
-                <span class="state-dot" id="stateDot"></span>
-                <span class="label" id="audioState" style="font-size:12px;color:var(--faint);">未播放</span>
-              </span>
+          <div class="wave-card glass">
+            <canvas id="spectraCanvas" class="spectrum" width="400" height="120"></canvas>
+          </div>
+
+          <div class="write-card">
+            <div class="write-stamp" id="writeStampBox">
+              <span class="stamp mini" id="writeStampPreview"></span>
+              <div class="write-stamp-ops">
+                <button class="pill sm" onclick="switchPage('stamps')">选邮票</button>
+                <button class="pill sm" id="removeStampBtn" onclick="setDraftStamp(null)" hidden>移除</button>
+              </div>
             </div>
-            <canvas id="spectraCanvas" class="spectrum" width="400" height="110"></canvas>
-            <div class="chips" style="margin-top:14px;">
-              <button class="pill sm" onclick="playSound('rain')">雨声</button>
-              <button class="pill sm" onclick="playSound('stream')">溪流</button>
-              <button class="pill sm" onclick="playSound('wind')">林间风</button>
-              <button class="pill sm" onclick="playSound('fire')">壁炉</button>
-              <button class="pill sm" onclick="playSound('cicada')">蝉鸣</button>
-              <button class="pill sm ghost" id="playPauseBtn" onclick="audioPlayPause()">暂停</button>
+            <input id="titleInput" class="title-input" placeholder="标题" maxlength="24">
+            <textarea id="textInput" placeholder="在想什么…"></textarea>
+            <div class="write-meta">
+              <button class="pill sm loc-pick" id="locPickBtn" onclick="openLocPicker()">选择属地</button>
+              <button class="pill sm weather-pick" id="weatherPickBtn" onclick="openWeatherPicker()">天气</button>
+            </div>
+            <div class="write-foot">
+              <button class="pill sm" onclick="saveTextSnapshot()">保存</button>
             </div>
           </div>
 
-          <textarea id="textInput" placeholder="在这里写下文案、随笔、摘抄、诗歌..."></textarea>
-
-          <div class="toolbar">
-            <button class="pill sm" onclick="saveTextSnapshot()">保存氛围快照</button>
-            <button class="pill sm" onclick="previewMode()">排版预览</button>
-            <button class="pill sm" onclick="exportTextCard()">导出文字卡片</button>
-            <button class="pill sm" onclick="toggleTimer()">软计时器</button>
-            <button class="pill sm" onclick="addNote()">添加备注</button>
-          </div>
-
-          <canvas id="textGraphCanvas" class="graph" width="400" height="120"></canvas>
         </div>
       </div>
     </section>
 
-    <!-- 色貌观测 -->
-    <section id="page-color" class="page">
+    <!-- 已记录（文案集） -->
+    <section id="page-entries" class="page">
       <div class="wrap">
-        <h3 class="eyebrow" style="margin-bottom:20px;">COLOR</h3>
-        <div class="field">
-          <input type="color" id="colorPicker" oninput="addColor(this.value)">
-          <input class="text-input" id="hexInput" placeholder="输入 HEX 色值 #ffffff">
-          <button class="pill" style="align-self:flex-start;" onclick="cameraPickColor()">📷 摄像头取色</button>
-          <div id="colorList" class="color-list"></div>
-          <div class="row">
-            <button class="pill" onclick="saveColorSnapshot()">保存色卡快照</button>
-            <button class="pill" onclick="exportColorCard()">导出色卡卡片</button>
+        <div class="topbar">
+          <div class="eyebrow">ENTRIES</div>
+          <div class="row" style="gap:12px;">
+            <button class="icon-btn glass-btn" id="viewToggle" onclick="toggleView()" title="切换叠放样式">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M4 16V6a2 2 0 0 1 2-2h10"/></svg>
+            </button>
+            <span class="clock"></span>
           </div>
         </div>
+        <div id="entryList" class="snap-list"></div>
+      </div>
+    </section>
+
+    <!-- 右下角悬浮音源胶囊 -->
+    <button id="soundFab" class="sound-fab" onclick="onFabTap()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3ZM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+      <span class="fab-dot"></span>
+      <span id="fabSoundName">雨声</span>
+    </button>
+
+    <!-- 手动裁剪弹层 -->
+    <div id="cropOverlay" class="crop-overlay" hidden>
+      <div class="crop-stage">
+        <div class="crop-frame" id="cropFrame">
+          <img id="cropImg" alt="裁剪" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==">
+        </div>
+        <p class="crop-hint">拖动调整 · 缩放对准要保留的部分</p>
+      </div>
+      <div class="crop-actions">
+        <button class="pill" onclick="cancelCrop()">取消</button>
+        <div class="crop-zoom">
+          <button class="icon-btn" onclick="zoomCrop(-0.12)" aria-label="缩小">−</button>
+          <button class="icon-btn" onclick="zoomCrop(0.12)" aria-label="放大">+</button>
+        </div>
+        <button class="pill primary" onclick="confirmCrop()">使用这张</button>
+      </div>
+    </div>
+
+    <!-- 属地选择 -->
+    <div id="locOverlay" class="crop-overlay" hidden>
+      <div class="loc-head">
+        <span class="loc-title">选择属地</span>
+        <button class="icon-btn" onclick="closeLocPicker()" aria-label="关闭">✕</button>
+      </div>
+      <div class="loc-grid" id="locGrid"></div>
+    </div>
+
+    <!-- 天气选择 -->
+    <div id="weatherOverlay" class="crop-overlay" hidden>
+      <div class="loc-head">
+        <span class="loc-title">选择天气</span>
+        <button class="icon-btn" onclick="closeWeatherPicker()" aria-label="关闭">✕</button>
+      </div>
+      <div class="loc-grid" id="weatherGrid"></div>
+    </div>
+
+    <!-- 单条聚焦详情 -->
+    <div id="detailOverlay" class="detail-overlay" hidden>
+      <div class="detail-mask" onclick="closeDetail()"></div>
+      <div class="detail-card-wrap">
+        <div id="detailCard" class="detail-card"></div>
+      </div>
+    </div>
+
+    <!-- 邮票册 -->
+    <section id="page-stamps" class="page">
+      <div class="wrap">
+        <div class="topbar">
+          <div class="row" style="gap:10px;">
+            <button class="icon-btn" onclick="backFromStamps()" aria-label="返回">
+              <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div class="eyebrow">STAMPS</div>
+          </div>
+          <span class="clock"></span>
+        </div>
+        <div class="row">
+          <button class="pill" onclick="document.getElementById('stampFile').click()">上传图片做邮票</button>
+          <input type="file" id="stampFile" accept="image/*" hidden onchange="onStampUpload(event)">
+        </div>
+        <div id="stampGrid" class="stamp-grid"></div>
       </div>
     </section>
   </main>
 
   <!-- 底部导航 -->
   <footer class="tabbar">
-    <nav class="tabbar-inner glass">
-      <button class="tab active" data-page="home" onclick="switchPage('home')"><span class="ico">🏠</span><span>首页</span></button>
-      <button class="tab" data-page="editor" onclick="switchPage('editor')"><span class="ico">✏️</span><span>编辑</span></button>
-      <button class="tab" data-page="color" onclick="switchPage('color')"><span class="ico">🎨</span><span>色貌</span></button>
+    <nav class="tabbar-inner">
+      <button class="tab active" data-page="home" onclick="switchPage('home')">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 21V12h6v9"/></svg></span>
+        <span>首页</span>
+      </button>
+      <button class="tab" data-page="entries" onclick="switchPage('entries')">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></span>
+        <span>记录</span>
+      </button>
+      <button class="tab" data-page="stamps" onclick="switchPage('stamps')">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 14h16"/></svg></span>
+        <span>邮票</span>
+      </button>
     </nav>
   </footer>
 </div>
 
 <script>
-const PAGES = ["home","editor","color"];
+const PAGES = ["home","editor","entries","stamps"];
 let currentPage = "home";
-let audioCtx = null, analyser = null, audioEl = null;
+let stampFrom = "home";
+let viewMode = "list";
+let frontRef = null;
+let audioCtx = null, analyser = null, audioEl = null, currentSource = null;
 let currentSoundKey = null;
-let timerStart = null, timerRunning = false;
-let colorStack = [];
 let snapshots = JSON.parse(localStorage.getItem("vistaSnapshots") || "[]");
+let stamps = JSON.parse(localStorage.getItem("vistaStamps") || "[]");
+let draftStampId = null;
+let draftLocation = null;
+let draftWeather = null;
+
+/* 可选属地（参考微信 IP 属地：国内到省/市，国外到国家/地区；港澳台属中国） */
+const LOCATIONS_CN = [
+  "北京","上海","天津","重庆","浙江","江苏","广东","福建","四川","湖北",
+  "湖南","山东","河南","河北","陕西","云南","贵州","广西","辽宁","黑龙江",
+  "吉林","山西","安徽","江西","海南","甘肃","青海","宁夏","新疆","西藏",
+  "内蒙古","香港","澳门","台湾"
+];
+const LOCATIONS_OVERSEAS = [
+  "冰岛","日本","韩国","新加坡","泰国","马来西亚","美国","英国","法国",
+  "德国","意大利","西班牙","瑞士","挪威","瑞典","芬兰","加拿大","澳大利亚",
+  "新西兰","荷兰","比利时","奥地利","爱尔兰","葡萄牙","俄罗斯","土耳其","巴西"
+];
+
+/* 可选天气 */
+const WEATHERS = [
+  "晴","多云","阴","小雨","中雨","大雨","阵雨","雷阵雨","小雨转晴",
+  "雪","雨夹雪","冰雹","雾","霾","微风","大风","台风","晚霞","彩虹",
+  "星空","清晨","黄昏","雾凇","沙尘","霜冻","露"
+];
 
 const soundSrcMap = {
   rain:   "assets/sounds/rain.mp3",
@@ -256,39 +527,44 @@ const soundSrcMap = {
   fire:   "assets/sounds/fire.mp3",
   cicada: "assets/sounds/cicada.mp3"
 };
+const soundKeys = Object.keys(soundSrcMap);
+const soundLabel = { rain:"雨声", stream:"溪流", wind:"林间风", fire:"壁炉", cicada:"蝉鸣" };
 
 function switchPage(name){
   if(!PAGES.includes(name)) return;
+  if(name==="stamps") stampFrom=currentPage;
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById("page-"+name).classList.add("active");
   document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active", t.dataset.page===name));
   currentPage = name;
 }
 
-/* 左右滑动 / 拖拽切页（绑定到 document，支持手指与鼠标） */
+function backFromStamps(){ switchPage(stampFrom || "home"); }
+
+/* 在底部导航栏上左右滑动切页（实时跟随，整页不跟随） */
 (function(){
-  let sx=0, sy=0, active=false, blocked=false;
-  function start(x,y,tag){ sx=x; sy=y; active=true; blocked=(tag==="textarea"||tag==="input"); }
-  function end(x,y){
-    if(!active) return; active=false;
-    if(blocked) return;
+  const bar=document.querySelector(".tabbar");
+  let sx=0, sy=0, tracking=false, switched=false;
+
+  function start(x,y){ sx=x; sy=y; tracking=true; switched=false; }
+  function move(x,y){
+    if(!tracking || switched) return;
     const dx=x-sx, dy=y-sy;
-    if(Math.abs(dx)<40 || Math.abs(dx)<Math.abs(dy)) return;
+    if(Math.abs(dx)<24 || Math.abs(dx)<Math.abs(dy)) return;
     const idx=PAGES.indexOf(currentPage);
-    if(dx<0 && idx<PAGES.length-1) switchPage(PAGES[idx+1]);
-    else if(dx>0 && idx>0) switchPage(PAGES[idx-1]);
+    if(dx<0 && idx<PAGES.length-1){ switchPage(PAGES[idx+1]); switched=true; }
+    else if(dx>0 && idx>0){ switchPage(PAGES[idx-1]); switched=true; }
   }
-  document.addEventListener("touchstart", e=>{
-    const t=e.changedTouches[0];
-    start(t.clientX,t.clientY,(e.target.tagName||"").toLowerCase());
-  }, {passive:true});
-  document.addEventListener("touchend", e=>{
-    const t=e.changedTouches[0]; end(t.clientX,t.clientY);
-  }, {passive:true});
-  document.addEventListener("mousedown", e=>{
-    start(e.clientX,e.clientY,(e.target.tagName||"").toLowerCase());
-  });
-  document.addEventListener("mouseup", e=>{ if(active) end(e.clientX,e.clientY); });
+  function end(){ tracking=false; switched=false; }
+
+  bar.addEventListener("touchstart", e=>{ const t=e.changedTouches[0]; start(t.clientX,t.clientY); },{passive:true});
+  bar.addEventListener("touchmove", e=>{ const t=e.changedTouches[0]; move(t.clientX,t.clientY); },{passive:true});
+  bar.addEventListener("touchend", end,{passive:true});
+  bar.addEventListener("touchcancel", end,{passive:true});
+  bar.addEventListener("mousedown", e=>start(e.clientX,e.clientY));
+  bar.addEventListener("mousemove", e=>{ if(tracking) move(e.clientX,e.clientY); });
+  bar.addEventListener("mouseup", end);
+  bar.addEventListener("mouseleave", end);
 })();
 
 function initAudio(){
@@ -298,175 +574,551 @@ function initAudio(){
   analyser = audioCtx.createAnalyser();
   analyser.fftSize = 256;
   analyser.connect(audioCtx.destination);
-  drawSpectrumLoop();
+}
+
+function stopCurrentAudio(){
+  if(audioEl){ audioEl.pause(); audioEl.src=""; audioEl=null; }
+  if(currentSource){ try{ currentSource.disconnect(); }catch(e){} currentSource=null; }
+}
+
+function updateFab(playing){
+  const fab=document.getElementById("soundFab");
+  document.getElementById("fabSoundName").textContent = currentSoundKey ? soundLabel[currentSoundKey] : "雨声";
+  fab.classList.toggle("playing", !!playing);
 }
 
 function playSound(key){
   initAudio();
   if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
-  if(audioEl){ audioEl.pause(); audioEl=null; }
+  stopCurrentAudio();
   currentSoundKey = key;
+
   const base = soundSrcMap[key];
   const candidates = [base, base + ".mp3"];
   let ci = 0;
   const tryLoad = ()=>{
     if(ci>=candidates.length){
-      document.getElementById("audioState").textContent="加载失败";
+      updateFab(false);
       alert("音频没上传成功：请把完整的 " + base.split("/").pop() + " 放进 assets/sounds 目录");
       return;
     }
-    const el = new Audio(candidates[ci]);
+    const el = new Audio();
+    el.preload = "auto";
     el.loop = true;
+    el.src = candidates[ci];
     el.onerror = ()=>{ ci++; tryLoad(); };
-    try{ const src = audioCtx.createMediaElementSource(el); src.connect(analyser); }catch(e){}
+    el.addEventListener("ended", ()=>{ el.play().catch(()=>{}); });
+    try{
+      currentSource = audioCtx.createMediaElementSource(el);
+      currentSource.connect(analyser);
+    }catch(e){}
     el.play().then(()=>{
       audioEl = el;
-      document.getElementById("audioState").textContent="播放中";
-      document.getElementById("stateDot").classList.add("on");
-      document.getElementById("playPauseBtn").textContent="暂停";
-    }).catch(()=>{
-      document.getElementById("audioState").textContent="点击此处重试";
-    });
+      updateFab(true);
+    }).catch(()=>updateFab(false));
   };
   tryLoad();
 }
 
-function audioPlayPause(){
-  if(!audioEl) return;
-  if(audioEl.paused){
-    audioEl.play();
-    document.getElementById("audioState").textContent = "播放中";
-    document.getElementById("stateDot").classList.add("on");
-    document.getElementById("playPauseBtn").textContent = "暂停";
-  }else{
-    audioEl.pause();
-    document.getElementById("audioState").textContent = "已暂停";
-    document.getElementById("stateDot").classList.remove("on");
-    document.getElementById("playPauseBtn").textContent = "播放";
-  }
+function cycleSound(dir){
+  const idx = currentSoundKey ? soundKeys.indexOf(currentSoundKey) : -1;
+  playSound(soundKeys[(idx + dir + soundKeys.length) % soundKeys.length]);
 }
 
-/* 频谱：有音频画频率，无音频画一条平缓呼吸线 */
-function drawSpectrumLoop(){
-  const canvas = document.getElementById("spectraCanvas");
-  if(!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  requestAnimationFrame(drawSpectrumLoop);
-  ctx.clearRect(0,0,w,h);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = "rgba(109,185,255,0.85)";
-  ctx.beginPath();
+/* 胶囊：点击切下一个，左右滑动切前后 */
+let fabSwiped = false;
+function onFabTap(){ if(fabSwiped) return; cycleSound(1); }
+(function(){
+  const fab=document.getElementById("soundFab");
+  let sx=0, sy=0, down=false;
+  const start=(x,y)=>{ sx=x; sy=y; down=true; };
+  const end=(x,y)=>{
+    if(!down) return; down=false;
+    const dx=x-sx, dy=y-sy;
+    if(Math.abs(dx)>30 && Math.abs(dx)>Math.abs(dy)){
+      fabSwiped=true; setTimeout(()=>fabSwiped=false,120);
+      cycleSound(dx<0?1:-1);
+    }
+  };
+  fab.addEventListener("touchstart",e=>{ const t=e.changedTouches[0]; start(t.clientX,t.clientY); },{passive:true});
+  fab.addEventListener("touchend",e=>{ const t=e.changedTouches[0]; end(t.clientX,t.clientY); },{passive:true});
+  fab.addEventListener("mousedown",e=>start(e.clientX,e.clientY));
+  fab.addEventListener("mouseup",e=>end(e.clientX,e.clientY));
+})();
 
+/* 录音式对称波形：中线上下起伏的竖条 */
+function drawOneSpectrum(canvas, arr, t){
+  const ctx = canvas.getContext("2d");
+  const w = canvas.width, h = canvas.height, mid = h/2;
+  ctx.clearRect(0,0,w,h);
+
+  ctx.strokeStyle = "rgba(255,255,255,0.08)";
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, mid); ctx.lineTo(w, mid); ctx.stroke();
+
+  const n = 72, barW = w/n;
+  for(let i=0;i<n;i++){
+    let v;
+    if(arr){
+      const idx=Math.floor(i/n*arr.length); v=arr[idx]/255;
+    }else{
+      v=0.16+0.10*Math.abs(Math.sin(t*1.3+i*0.32))+0.04*Math.sin(t*0.6+i*0.1);
+    }
+    const amp = Math.max(2, v * h*0.42);
+    const x = i*barW + barW/2;
+    const bw = Math.max(2, barW*0.42);
+    const alpha = 0.35 + v*0.6;
+    ctx.fillStyle = `rgba(156,194,255,${alpha.toFixed(3)})`;
+    const y = mid-amp, bh = amp*2;
+    const r = Math.min(bw/2, 5);
+    ctx.beginPath();
+    ctx.roundRect(x-bw/2, y, bw, bh, r);
+    ctx.fill();
+  }
+}
+function drawSpectrumLoop(){
+  requestAnimationFrame(drawSpectrumLoop);
   let arr = null;
   if(analyser && audioEl && !audioEl.paused){
     arr = new Uint8Array(analyser.frequencyBinCount);
     analyser.getByteFrequencyData(arr);
   }
   const t = performance.now()/1000;
-  const n = 64;
-  for(let i=0;i<n;i++){
-    let v;
-    if(arr){
-      const idx=Math.floor(i/n*arr.length); v=arr[idx]/255;
-    }else{
-      v=0.18+0.08*Math.sin(t*1.4+i*0.35)+0.05*Math.sin(t*0.7+i*0.12);
-    }
-    const x=i/(n-1)*w, y=h-v*h*0.8-h*0.1;
-    i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-  }
-  ctx.stroke();
-}
-
-/* 文本 */
-function saveTextSnapshot(){
-  const text = document.getElementById("textInput").value;
-  snapshots.push({ type:"text", content:text, sound:currentSoundKey, time:Date.now() });
-  localStorage.setItem("vistaSnapshots", JSON.stringify(snapshots));
-  alert("氛围快照已保存");
-}
-function toggleTimer(){
-  if(!timerRunning){
-    timerStart=Date.now(); timerRunning=true; alert("计时器开始");
-  }else{
-    const dur=Math.floor((Date.now()-timerStart)/1000);
-    alert("本次时长："+dur+" 秒"); timerRunning=false;
-  }
-}
-function addNote(){ const n=prompt("输入这条快照的备注："); if(n) alert("备注已记下，会跟着快照保存"); }
-function previewMode(){ alert("排版预览切换（后续扩展）"); }
-function exportTextCard(){ alert("导出文字卡片（后续扩展）"); }
-
-/* 色卡 */
-function addColor(hex){ colorStack.push(hex); renderColorList(); }
-function renderColorList(){
-  const wrap=document.getElementById("colorList"); wrap.innerHTML="";
-  colorStack.forEach(c=>{
-    const d=document.createElement("div"); d.className="swatch"; d.style.background=c; wrap.appendChild(d);
+  ["spectraCanvas"].forEach(id=>{
+    const c=document.getElementById(id);
+    if(c) drawOneSpectrum(c, arr, t);
   });
 }
-function saveColorSnapshot(){
-  snapshots.push({ type:"color", colors:[...colorStack], time:Date.now() });
-  localStorage.setItem("vistaSnapshots", JSON.stringify(snapshots));
-  alert("色卡快照保存成功");
-}
-function exportColorCard(){ alert("导出色卡图片（后续扩展）"); }
 
-/* 摄像头取色（需 https 环境并授权） */
-let camStream=null, camOverlay=null;
-async function cameraPickColor(){
-  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    alert("当前环境不支持摄像头：请用手机系统浏览器（Safari / Chrome）打开本页"); return;
+/* 时间与快照列表 */
+function fmtTime(ts){
+  const d=new Date(ts), p=n=>String(n).padStart(2,"0");
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
+function esc(s){
+  return String(s).replace(/[&<>"']/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function getStamp(id){ return stamps.find(st=>st.id===id); }
+
+function toggleView(){
+  viewMode = viewMode==="list" ? "stack" : "list";
+  renderSnapshots();
+}
+
+function renderSnapshots(){
+  const eWrap=document.getElementById("entryList");
+  if(!eWrap) return;
+  const items=[...snapshots].map((s,i)=>({s,i})).reverse();
+  let texts=items.filter(x=>x.s.type==="text");
+  const stack = viewMode==="stack";
+  if(stack){
+    texts=texts.filter(x=>x.s.stampId && getStamp(x.s.stampId));
+    if(frontRef) texts.sort((a,b)=> (b.s===frontRef)-(a.s===frontRef));
   }
-  try{
-    camStream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
-    openCamOverlay(camStream);
-  }catch(err){
-    alert("无法调用摄像头：请允许权限；若已授权仍黑屏，请改用系统浏览器打开");
+  eWrap.classList.toggle("stack", stack);
+
+  /* 贴邮票的信件按原始顺序编号 No.001 … */
+  const letterNo={}; let ln=0;
+  snapshots.forEach((sx,ix)=>{
+    if(sx.type==="text" && sx.stampId && getStamp(sx.stampId)){
+      ln++; letterNo[ix]=String(ln).padStart(3,"0");
+    }
+  });
+
+  eWrap.innerHTML = texts.length ? "" : (stack ? '<div class="snap-empty">还没有可叠放的信件</div>' : '<div class="snap-empty">还没有记录</div>');
+  texts.forEach(({s,i},k)=>{
+    const title=(s.title||"").trim()||"未命名";
+    const sub=s.sound?soundLabel[s.sound]:"";
+    const subHtml=sub?`<div class="post-sub">${esc(sub)}</div>`:"";
+    const stamp=s.stampId?getStamp(s.stampId):null;
+    const del=`<button class="snap-del" onclick="deleteSnapshot(${i}, event)" aria-label="删除">✕</button>`;
+    const body=`<div class="post-body">${esc(s.content||"")}</div>`;
+    const loc = s.location ? `<span class="post-loc">IP 属地 ${esc(s.location)}</span>` : "";
+    const weather = s.weather ? `<span class="post-weather">${esc(s.weather)}</span>` : "";
+    const no = letterNo[i] ? `<span class="post-no">No.${letterNo[i]}</span>` : "";
+    const foot=`<div class="post-foot"><span class="post-time">${fmtTime(s.time)}</span><span class="post-side">${weather}${loc}</span></div>`;
+    const flap=`<svg class="env-flap" viewBox="0 0 320 92" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 L160 86 L318 6" fill="none" stroke="var(--line)" stroke-width="1.5"/></svg>`;
+    const el=document.createElement("div");
+    el.dataset.idx=i;
+    if(stamp){
+      el.className="post letter";
+      el.innerHTML=`${flap}<div class="post-head">
+          <span class="post-meta">${no}<div class="post-name">${esc(title)}</div>${subHtml}</span>
+          <span class="stamp letter-stamp"><img src="${stamp.img}" alt="邮票"></span>
+        </div>
+        ${del}${body}${foot}`;
+    } else {
+      el.className="post";
+      el.innerHTML=`<div class="post-head">
+          <span class="post-meta">${no}<div class="post-name">${esc(title)}</div>${subHtml}</span>
+          ${del}
+        </div>${body}${foot}`;
+    }
+    if(stack){
+      // S 形蛇形排布：先向右下错开，到右缘转折后折返向左下
+      const stepX=18, maxX=36, stepY=15, turn=2;
+      let dx = k<=turn ? k*stepX : maxX-(k-turn)*stepX;
+      dx = Math.max(-maxX, Math.min(maxX, dx));
+      const dy = k*stepY;
+      const sc = Math.max(0.9, 1-k*0.025);
+      el.style.zIndex=String(100-k);
+      el.style.transform=`translate(${dx}px, ${dy}px) scale(${sc})`;
+      if(s===frontRef) el.classList.add("front");
+    } else {
+      el.style.zIndex=""; el.style.transform="";
+    }
+    el.addEventListener("click",(ev)=>{
+      if(ev.target.closest(".snap-del")) return;
+      if(viewMode==="stack") frontRef=s;
+      openDetail(s);
+    });
+    eWrap.appendChild(el);
+  });
+}
+
+function deleteSnapshot(idx, ev){
+  const src = ev && ev.target ? ev.target : ev;
+  const el = src && src.closest ? src.closest(".post") : document.querySelector(`.post[data-idx="${idx}"]`);
+  if(el){
+    burstParticles(el);
+    el.classList.add("removing");
+  }
+  setTimeout(()=>{
+    if(snapshots[idx]===frontRef) frontRef=null;
+    snapshots.splice(idx,1);
+    localStorage.setItem("vistaSnapshots", JSON.stringify(snapshots));
+    renderSnapshots();
+  }, 520);
+}
+
+/* 从卡片一角碎成粒子飞散 */
+function burstParticles(el){
+  const r=el.getBoundingClientRect();
+  const colors=["#e7e9ea","#4d9eff","#9cc2ff","#b7a6ff"];
+  const n=26;
+  for(let k=0;k<n;k++){
+    const p=document.createElement("span");
+    p.className="particle";
+    const size=3+Math.random()*4;
+    p.style.width=size+"px"; p.style.height=size+"px";
+    // 起始偏向右上角（邮票一角）
+    const px=r.width*(0.55+Math.random()*0.45);
+    const py=r.height*(0.08+Math.random()*0.5);
+    p.style.left=(r.left+px)+"px";
+    p.style.top=(r.top+py)+"px";
+    p.style.background=colors[Math.floor(Math.random()*colors.length)];
+    document.body.appendChild(p);
+    const ang=-Math.PI/4+(Math.random()-0.5)*1.6;
+    const dist=34+Math.random()*64;
+    const dx=Math.cos(ang)*dist;
+    const dy=Math.sin(ang)*dist-18;
+    const anim=p.animate([
+      { transform:"translate(0,0) scale(1)", opacity:1 },
+      { transform:`translate(${dx}px,${dy}px) scale(0.15)`, opacity:0 }
+    ], { duration:520+Math.random()*220, easing:"cubic-bezier(.2,.7,.3,1)", fill:"forwards" });
+    anim.onfinish=()=>p.remove();
   }
 }
-function openCamOverlay(stream){
-  closeCam();
-  const tracks=stream.getVideoTracks();
-  if(!tracks || !tracks.length){ alert("摄像头没有返回画面，请检查设备"); return; }
-  camOverlay=document.createElement("div");
-  camOverlay.className="cam-overlay";
-  const video=document.createElement("video");
-  video.autoplay=true; video.muted=true; video.playsInline=true;
-  video.setAttribute("playsinline","");
-  video.srcObject=stream;
-  const note=document.createElement("div");
-  note.style.cssText="font-size:12px;color:#9aa4b0;text-align:center;line-height:1.6;";
-  note.textContent="若画面一直黑屏，请用系统浏览器（Safari / Chrome）打开本页";
-  video.addEventListener("loadedmetadata",()=>{ video.play().catch(()=>{}); });
-  const actions=document.createElement("div"); actions.className="cam-actions";
-  const snap=document.createElement("button"); snap.className="pill primary"; snap.textContent="取这个颜色";
-  const close=document.createElement("button"); close.className="pill"; close.textContent="关闭";
-  snap.onclick=()=>{ captureCamColor(video); closeCam(); };
-  close.onclick=closeCam;
-  actions.appendChild(snap); actions.appendChild(close);
-  camOverlay.appendChild(video); camOverlay.appendChild(note); camOverlay.appendChild(actions);
-  document.body.appendChild(camOverlay);
+
+function saveTextSnapshot(){
+  const title = document.getElementById("titleInput").value.trim();
+  const text = document.getElementById("textInput").value.trim();
+  if(!text) return;
+  snapshots.push({ type:"text", title, content:text, sound:currentSoundKey, stampId:draftStampId, location:draftLocation, weather:draftWeather, time:Date.now() });
+  localStorage.setItem("vistaSnapshots", JSON.stringify(snapshots));
+  document.getElementById("titleInput").value = "";
+  document.getElementById("textInput").value = "";
+  setDraftStamp(null);
+  setDraftLocation(null);
+  setDraftWeather(null);
+  renderSnapshots();
 }
-function captureCamColor(video){
-  const c=document.createElement("canvas");
-  c.width=video.videoWidth||160; c.height=video.videoHeight||120;
-  const ctx=c.getContext("2d");
-  ctx.drawImage(video,0,0,c.width,c.height);
-  const d=ctx.getImageData(c.width/2-10,c.height/2-10,20,20).data;
-  let r=0,g=0,b=0;
-  for(let i=0;i<d.length;i+=4){ r+=d[i]; g+=d[i+1]; b+=d[i+2]; }
-  const n=d.length/4;
-  r=Math.round(r/n); g=Math.round(g/n); b=Math.round(b/n);
-  const hex="#" + [r,g,b].map(v=>v.toString(16).padStart(2,"0")).join("");
-  addColor(hex);
+
+/* 属地选择 */
+function locCells(list){
+  return list.map(loc=>{
+    const on = loc===draftLocation;
+    return `<button class="loc-cell${on?" selected":""}" onclick="setDraftLocation('${loc}')">${esc(loc)}</button>`;
+  }).join("");
 }
-function closeCam(){
-  if(camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
-  if(camOverlay){ camOverlay.remove(); camOverlay=null; }
+function openLocPicker(){
+  const grid=document.getElementById("locGrid");
+  grid.innerHTML =
+    `<div class="loc-group"><div class="loc-group-title">国内地区</div><div class="loc-row">${locCells(LOCATIONS_CN)}</div></div>` +
+    `<div class="loc-group"><div class="loc-group-title">海外地区</div><div class="loc-row">${locCells(LOCATIONS_OVERSEAS)}</div></div>`;
+  document.getElementById("locOverlay").hidden=false;
 }
+function closeLocPicker(){
+  document.getElementById("locOverlay").hidden=true;
+}
+function setDraftLocation(loc){
+  draftLocation = loc || null;
+  refreshLocBtn();
+  closeLocPicker();
+}
+function refreshLocBtn(){
+  const btn=document.getElementById("locPickBtn");
+  if(!btn) return;
+  btn.textContent = draftLocation ? `IP 属地 ${draftLocation}` : "选择属地";
+  btn.classList.toggle("picked", !!draftLocation);
+}
+
+/* 天气选择 */
+function openWeatherPicker(){
+  const grid=document.getElementById("weatherGrid");
+  grid.innerHTML = `<div class="loc-row">${WEATHERS.map(w=>{
+    const on = w===draftWeather;
+    return `<button class="loc-cell${on?" selected":""}" onclick="setDraftWeather('${w}')">${esc(w)}</button>`;
+  }).join("")}</div>`;
+  document.getElementById("weatherOverlay").hidden=false;
+}
+function closeWeatherPicker(){
+  document.getElementById("weatherOverlay").hidden=true;
+}
+function setDraftWeather(w){
+  draftWeather = w || null;
+  refreshWeatherBtn();
+  closeWeatherPicker();
+}
+function refreshWeatherBtn(){
+  const btn=document.getElementById("weatherPickBtn");
+  if(!btn) return;
+  btn.textContent = draftWeather ? `天气 ${draftWeather}` : "天气";
+  btn.classList.toggle("picked", !!draftWeather);
+}
+
+/* 单条聚焦详情 */
+function openDetail(s){
+  let no="";
+  if(s.stampId && getStamp(s.stampId)){
+    let n=0;
+    for(const sx of snapshots){
+      if(sx.type==="text" && sx.stampId && getStamp(sx.stampId)){
+        n++; if(sx===s){ no=String(n).padStart(3,"0"); break; }
+      }
+    }
+  }
+  const title=(s.title||"").trim()||"未命名";
+  const sub=s.sound?soundLabel[s.sound]:"";
+  const stamp=s.stampId?getStamp(s.stampId):null;
+  const noHtml=no?`<div class="post-no">No.${no}</div>`:"";
+  const subHtml=sub?`<div class="post-sub">${esc(sub)}</div>`:"";
+  const weather=s.weather?`<span class="post-weather">${esc(s.weather)}</span>`:"";
+  const loc=s.location?`<span class="post-loc">IP 属地 ${esc(s.location)}</span>`:"";
+  const stampHtml=stamp?`<span class="stamp letter-stamp"><img src="${stamp.img}" alt="邮票"></span>`:"";
+  const flap=stamp?`<svg class="env-flap" viewBox="0 0 320 92" preserveAspectRatio="none" aria-hidden="true"><path d="M2 6 L160 86 L318 6" fill="none" stroke="var(--line)" stroke-width="1.5"/></svg>`:"";
+  const cardCls = stamp ? "post letter" : "post";
+  document.getElementById("detailCard").innerHTML=`
+    <div class="${cardCls}">
+      <button class="detail-close" onclick="closeDetail()" aria-label="关闭">✕</button>
+      ${flap}
+      <div class="post-head">
+        <span class="post-meta">${noHtml}<div class="post-name">${esc(title)}</div>${subHtml}</span>
+        ${stampHtml}
+      </div>
+      <div class="post-body">${esc(s.content||"")}</div>
+      <div class="post-foot"><span class="post-time">${fmtTime(s.time)}</span><span class="post-side">${weather}${loc}</span></div>
+    </div>`;
+  document.getElementById("detailOverlay").hidden=false;
+  const pc=document.getElementById("bgParticles"); if(pc) pc.style.zIndex="70";
+}
+function closeDetail(){
+  document.getElementById("detailOverlay").hidden=true;
+  const pc=document.getElementById("bgParticles"); if(pc) pc.style.zIndex="";
+}
+
+function setDraftStamp(id){
+  draftStampId = id;
+  refreshWriteStamp();
+  renderStamps();
+}
+
+function refreshWriteStamp(){
+  const prev=document.getElementById("writeStampPreview");
+  const btn=document.getElementById("removeStampBtn");
+  if(!prev) return;
+  const st=getStamp(draftStampId);
+  if(st){
+    prev.style.display="inline-block";
+    prev.innerHTML=`<img src="${st.img}" alt="邮票">`;
+    if(btn) btn.hidden=false;
+  } else {
+    prev.style.display="none";
+    prev.innerHTML="";
+    if(btn) btn.hidden=true;
+  }
+}
+
+let crop = null;
+
+function onStampUpload(ev){
+  const file=ev.target.files && ev.target.files[0];
+  ev.target.value="";
+  if(!file) return;
+  const reader=new FileReader();
+  reader.onload=e=>openCrop(e.target.result);
+  reader.readAsDataURL(file);
+}
+
+function openCrop(dataUrl){
+  const overlay=document.getElementById("cropOverlay");
+  const img=new Image();
+  img.onload=()=>{
+    const frame=document.getElementById("cropFrame");
+    overlay.hidden=false;
+    const fw=frame.clientWidth, fh=frame.clientHeight;
+    const cover=Math.max(fw/img.width, fh/img.height);
+    crop={ src:img, iw:img.width, ih:img.height, scale:cover, minScale:cover, maxScale:cover*2.6, ox:0, oy:0 };
+    document.getElementById("cropImg").src=dataUrl;
+    applyCropTransform();
+    bindCropDrag();
+  };
+  img.src=dataUrl;
+}
+
+function applyCropTransform(){
+  if(!crop) return;
+  const el=document.getElementById("cropImg");
+  const w=crop.iw*crop.scale, h=crop.ih*crop.scale;
+  el.style.width=w+"px"; el.style.height=h+"px";
+  el.style.transform=`translate(calc(-50% + ${crop.ox}px), calc(-50% + ${crop.oy}px))`;
+}
+
+function clampCrop(){
+  if(!crop) return;
+  const frame=document.getElementById("cropFrame");
+  const fw=frame.clientWidth, fh=frame.clientHeight;
+  const w=crop.iw*crop.scale, h=crop.ih*crop.scale;
+  crop.ox=Math.min(Math.max(crop.ox, fw/2-w/2), w/2-fw/2);
+  crop.oy=Math.min(Math.max(crop.oy, fh/2-h/2), h/2-fh/2);
+}
+
+function zoomCrop(delta){
+  if(!crop) return;
+  crop.scale=Math.min(Math.max(crop.scale*(1+delta), crop.minScale), crop.maxScale);
+  clampCrop(); applyCropTransform();
+}
+
+function bindCropDrag(){
+  const frame=document.getElementById("cropFrame");
+  let sx=0, sy=0, o0=0, p0=0, dragging=false;
+  const start=(x,y)=>{ dragging=true; sx=x; sy=y; o0=crop.ox; p0=crop.oy; };
+  const move=(x,y)=>{
+    if(!dragging||!crop) return;
+    crop.ox=o0+(x-sx); crop.oy=p0+(y-sy);
+    clampCrop(); applyCropTransform();
+  };
+  const end=()=>{ dragging=false; };
+  frame.ontouchstart=e=>{ const t=e.touches[0]; start(t.clientX,t.clientY); };
+  frame.ontouchmove=e=>{ const t=e.touches[0]; move(t.clientX,t.clientY); e.preventDefault(); };
+  frame.ontouchend=end; frame.ontouchcancel=end;
+  frame.onmousedown=e=>start(e.clientX,e.clientY);
+  frame.onmousemove=e=>{ if(dragging) move(e.clientX,e.clientY); };
+  frame.onmouseup=end; frame.onmouseleave=end;
+}
+
+function cancelCrop(){
+  document.getElementById("cropOverlay").hidden=true;
+  crop=null;
+}
+
+function confirmCrop(){
+  if(!crop) return;
+  const frame=document.getElementById("cropFrame");
+  const fw=frame.clientWidth, fh=frame.clientHeight;
+  const sx=Math.min(Math.max(crop.iw/2-(fw/2+crop.ox)/crop.scale, 0), crop.iw);
+  const sy=Math.min(Math.max(crop.ih/2-(fh/2+crop.oy)/crop.scale, 0), crop.ih);
+  const sw=Math.min(fw/crop.scale, crop.iw-sx);
+  const sh=Math.min(fh/crop.scale, crop.ih-sy);
+  const outW=300, outH=400;
+  const canvas=document.createElement("canvas");
+  canvas.width=outW; canvas.height=outH;
+  const ctx=canvas.getContext("2d");
+  ctx.fillStyle="#ece7dd"; ctx.fillRect(0,0,outW,outH);
+  ctx.drawImage(crop.src,sx,sy,sw,sh,0,0,outW,outH);
+  const imgData=canvas.toDataURL("image/jpeg",0.72);
+  const stamp={ id:"st"+Date.now()+Math.floor(Math.random()*1000), img:imgData, time:Date.now() };
+  stamps.push(stamp);
+  try{ localStorage.setItem("vistaStamps", JSON.stringify(stamps)); }
+  catch(err){ alert("图片太大，本地存不下了，换一张小一点的图试试"); stamps.pop(); return; }
+  cancelCrop();
+  setDraftStamp(stamp.id);
+  renderStamps();
+}
+
+function renderStamps(){
+  const grid=document.getElementById("stampGrid");
+  if(!grid) return;
+  grid.innerHTML = stamps.length ? "" : '<div class="snap-empty">还没有邮票，上传一张图片做成邮票吧</div>';
+  stamps.forEach(st=>{
+    const cell=document.createElement("div");
+    cell.className="stamp-cell"+(draftStampId===st.id?" selected":"");
+    cell.innerHTML=`<span class="stamp"><img src="${st.img}" alt="邮票"></span>
+      <button class="snap-del" onclick="event.stopPropagation();deleteStamp('${st.id}')" aria-label="删除">✕</button>`;
+    cell.addEventListener("click",()=>setDraftStamp(st.id));
+    grid.appendChild(cell);
+  });
+}
+
+function deleteStamp(id){
+  stamps=stamps.filter(st=>st.id!==id);
+  snapshots.forEach(s=>{ if(s.stampId===id) s.stampId=null; });
+  if(draftStampId===id) draftStampId=null;
+  localStorage.setItem("vistaStamps", JSON.stringify(stamps));
+  localStorage.setItem("vistaSnapshots", JSON.stringify(snapshots));
+  refreshWriteStamp(); renderStamps(); renderSnapshots();
+}
+
+/* 实时时钟（圆润粗圆数字，不带秒） */
+function tickClock(){
+  const d=new Date(), p=n=>String(n).padStart(2,"0");
+  const str=`${p(d.getHours())}:${p(d.getMinutes())}`;
+  document.querySelectorAll(".clock").forEach(el=>el.textContent=str);
+}
+tickClock(); setInterval(tickClock,1000);
 
 function toggleDark(){ document.body.classList.toggle("light"); }
+
+/* 背景漂浮粒子 */
+(function(){
+  const canvas=document.getElementById("bgParticles");
+  const ctx=canvas.getContext("2d");
+  let W=0, H=0, parts=[];
+  function resize(){ W=canvas.width=innerWidth; H=canvas.height=innerHeight; }
+  resize(); addEventListener("resize",resize);
+  const N=Math.max(18, Math.min(36, Math.floor(innerWidth/12)));
+  function spawn(){
+    return {
+      x:Math.random()*W, y:Math.random()*H,
+      r:1+Math.random()*1.8,
+      vx:(Math.random()-0.5)*0.15, vy:-0.12-Math.random()*0.2,
+      ph:Math.random()*Math.PI*2, sp:0.008+Math.random()*0.012
+    };
+  }
+  for(let i=0;i<N;i++) parts.push(spawn());
+  function loop(){
+    ctx.clearRect(0,0,W,H);
+    const light=document.body.classList.contains("light");
+    parts.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy; p.ph+=p.sp;
+      if(p.y<-6){ p.y=H+6; p.x=Math.random()*W; }
+      if(p.x<-6) p.x=W+6; if(p.x>W+6) p.x=-6;
+      const a=0.12+0.10*Math.abs(Math.sin(p.ph));
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=light?`rgba(90,110,140,${a})`:`rgba(180,200,235,${a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+/* 页面一加载就启动呼吸频谱线，并渲染已有快照 */
+drawSpectrumLoop();
+renderSnapshots();
+renderStamps();
+refreshWriteStamp();
 </script>
 </body>
 </html>
