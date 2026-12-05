@@ -654,21 +654,17 @@ function drawOneSpectrum(canvas, arr, t){
     pts.push(specSmooth[i]);
   }
 
-  const trace=(sign)=>{
-    ctx.beginPath();
-    for(let i=0;i<SPEC_N;i++){
-      const x=w*i/(SPEC_N-1);
-      const amp=Math.max(2, pts[i]*h*0.4);
-      const y=mid+sign*amp;
-      i?ctx.lineTo(x,y):ctx.moveTo(x,y);
-    }
-    ctx.stroke();
-  };
   ctx.lineWidth=2;
   ctx.lineJoin="round"; ctx.lineCap="round";
   ctx.strokeStyle="rgba(156,194,255,0.8)";
-  trace(-1);
-  trace(1);
+  ctx.beginPath();
+  for(let i=0;i<SPEC_N;i++){
+    const x=w*i/(SPEC_N-1);
+    const amp=Math.max(2, pts[i]*h*0.5);
+    const y=mid-amp;
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);
+  }
+  ctx.stroke();
 }
 function drawSpectrumLoop(){
   requestAnimationFrame(drawSpectrumLoop);
