@@ -265,31 +265,30 @@ function switchPage(name){
   currentPage = name;
 }
 
-/* 左右滑动 / 拖拽切页（苹果式，支持手指与鼠标） */
+/* 左右滑动 / 拖拽切页（绑定到 document，支持手指与鼠标） */
 (function(){
-  const vp = document.getElementById("viewport");
-  let sx=0, sy=0, active=false;
-  function start(x,y){ sx=x; sy=y; active=true; }
+  let sx=0, sy=0, active=false, blocked=false;
+  function start(x,y,tag){ sx=x; sy=y; active=true; blocked=(tag==="textarea"||tag==="input"); }
   function end(x,y){
     if(!active) return; active=false;
+    if(blocked) return;
     const dx=x-sx, dy=y-sy;
-    if(Math.abs(dx)<50 || Math.abs(dx)<Math.abs(dy)) return;
+    if(Math.abs(dx)<40 || Math.abs(dx)<Math.abs(dy)) return;
     const idx=PAGES.indexOf(currentPage);
     if(dx<0 && idx<PAGES.length-1) switchPage(PAGES[idx+1]);
     else if(dx>0 && idx>0) switchPage(PAGES[idx-1]);
   }
-  vp.addEventListener("touchstart", e=>{
-    const t=e.changedTouches[0]; start(t.clientX,t.clientY);
+  document.addEventListener("touchstart", e=>{
+    const t=e.changedTouches[0];
+    start(t.clientX,t.clientY,(e.target.tagName||"").toLowerCase());
   }, {passive:true});
-  vp.addEventListener("touchend", e=>{
+  document.addEventListener("touchend", e=>{
     const t=e.changedTouches[0]; end(t.clientX,t.clientY);
   }, {passive:true});
-  vp.addEventListener("mousedown", e=>{
-    const tag=(e.target.tagName||"").toLowerCase();
-    if(tag==="textarea"||tag==="input") return;
-    start(e.clientX,e.clientY);
+  document.addEventListener("mousedown", e=>{
+    start(e.clientX,e.clientY,(e.target.tagName||"").toLowerCase());
   });
-  vp.addEventListener("mouseup", e=>{ if(active) end(e.clientX,e.clientY); });
+  document.addEventListener("mouseup", e=>{ if(active) end(e.clientX,e.clientY); });
 })();
 
 function initAudio(){
@@ -305,22 +304,31 @@ function initAudio(){
 function playSound(key){
   initAudio();
   if(audioCtx && audioCtx.state==="suspended") audioCtx.resume();
-  if(audioEl) audioEl.pause();
+  if(audioEl){ audioEl.pause(); audioEl=null; }
   currentSoundKey = key;
-  audioEl = new Audio(soundSrcMap[key]);
-  audioEl.loop = true;
-  audioEl.onerror = ()=>{
-    document.getElementById("audioState").textContent = "加载失败";
-    alert("音频没找到：请检查 assets/sounds 里的文件名是否为 " + soundSrcMap[key].split("/").pop());
+  const base = soundSrcMap[key];
+  const candidates = [base, base + ".mp3"];
+  let ci = 0;
+  const tryLoad = ()=>{
+    if(ci>=candidates.length){
+      document.getElementById("audioState").textContent="加载失败";
+      alert("音频没上传成功：请把完整的 " + base.split("/").pop() + " 放进 assets/sounds 目录");
+      return;
+    }
+    const el = new Audio(candidates[ci]);
+    el.loop = true;
+    el.onerror = ()=>{ ci++; tryLoad(); };
+    try{ const src = audioCtx.createMediaElementSource(el); src.connect(analyser); }catch(e){}
+    el.play().then(()=>{
+      audioEl = el;
+      document.getElementById("audioState").textContent="播放中";
+      document.getElementById("stateDot").classList.add("on");
+      document.getElementById("playPauseBtn").textContent="暂停";
+    }).catch(()=>{
+      document.getElementById("audioState").textContent="点击此处重试";
+    });
   };
-  const src = audioCtx.createMediaElementSource(audioEl);
-  src.connect(analyser);
-  audioEl.play().catch(()=>{
-    document.getElementById("audioState").textContent = "播放失败";
-  });
-  document.getElementById("audioState").textContent = "播放中";
-  document.getElementById("stateDot").classList.add("on");
-  document.getElementById("playPauseBtn").textContent = "暂停";
+  tryLoad();
 }
 
 function audioPlayPause(){
@@ -408,13 +416,13 @@ function exportColorCard(){ alert("导出色卡图片（后续扩展）"); }
 let camStream=null, camOverlay=null;
 async function cameraPickColor(){
   if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
-    alert("当前环境不支持摄像头，需在 https 页面并授权"); return;
+    alert("当前环境不支持摄像头：请用手机系统浏览器（Safari / Chrome）打开本页"); return;
   }
   try{
-    camStream = await navigator.mediaDevices.getUserMedia({video:true});
+    camStream = await navigator.mediaDevices.getUserMedia({video:true, audio:false});
     openCamOverlay(camStream);
   }catch(err){
-    alert("无法调用摄像头：请在浏览器弹窗中允许权限，且页面需为 https");
+    alert("无法调用摄像头：请允许权限；若已授权仍黑屏，请改用系统浏览器打开");
   }
 }
 function openCamOverlay(stream){
@@ -427,6 +435,9 @@ function openCamOverlay(stream){
   video.autoplay=true; video.muted=true; video.playsInline=true;
   video.setAttribute("playsinline","");
   video.srcObject=stream;
+  const note=document.createElement("div");
+  note.style.cssText="font-size:12px;color:#9aa4b0;text-align:center;line-height:1.6;";
+  note.textContent="若画面一直黑屏，请用系统浏览器（Safari / Chrome）打开本页";
   video.addEventListener("loadedmetadata",()=>{ video.play().catch(()=>{}); });
   const actions=document.createElement("div"); actions.className="cam-actions";
   const snap=document.createElement("button"); snap.className="pill primary"; snap.textContent="取这个颜色";
@@ -434,7 +445,7 @@ function openCamOverlay(stream){
   snap.onclick=()=>{ captureCamColor(video); closeCam(); };
   close.onclick=closeCam;
   actions.appendChild(snap); actions.appendChild(close);
-  camOverlay.appendChild(video); camOverlay.appendChild(actions);
+  camOverlay.appendChild(video); camOverlay.appendChild(note); camOverlay.appendChild(actions);
   document.body.appendChild(camOverlay);
 }
 function captureCamColor(video){
