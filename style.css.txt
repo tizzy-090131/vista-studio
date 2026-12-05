@@ -1,0 +1,21 @@
+.glass {
+  background: rgba(255,255,255,0.16);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255,255,255,0.22);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+}
+.dark .glass {
+  background: rgba(30,30,30,0.45);
+  border:1px solid rgba(255,255,255,0.12);
+}
+.press {
+  transition: all 0.18s ease;
+}
+.press:active {
+  transform: scale(0.96);
+  opacity: 0.85;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+}

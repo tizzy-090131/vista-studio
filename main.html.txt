@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vista 潜观工坊</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  darkMode: ['class', '[data-theme="dark"]'],
+  theme: {
+    extend: {
+      colors: {
+        primary: '#007aff',
+      },
+      borderRadius: {
+        pill: '9999px',
+      }
+    }
+  }
+}
+</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-white dark:bg-neutral-900 transition-colors duration-300 overflow-hidden">
+<div id="app" class="h-screen w-screen flex flex-col">
+  <!-- 左上角音频悬浮面板 -->
+  <div id="audioPanel" class="fixed top-4 left-4 z-50">
+    <div id="audioCollapsed" class="glass press rounded-pill px-4 py-2 cursor-pointer flex items-center gap-2" onclick="toggleAudioPanel()">
+      <span>🎧</span>
+    </div>
+    <div id="audioExpanded" class="hidden glass rounded-3xl p-4 w-64">
+      <canvas id="spectraCanvas" width="220" height="100" class="w-full rounded-xl"></canvas>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button class="glass press rounded-pill px-3 py-1 text-sm" onclick="playSound('rain')">雨声</button>
+        <button class="glass press rounded-pill px-3 py-1 text-sm" onclick="playSound('stream')">溪流</button>
+        <button class="glass press rounded-pill px-3 py-1 text-sm" onclick="playSound('wind')">林间风</button>
+        <button class="glass press rounded-pill px-3 py-1 text-sm" onclick="playSound('fire')">壁炉</button>
+        <button class="glass press rounded-pill px-3 py-1 text-sm" onclick="playSound('cicada')">蝉鸣</button>
+      </div>
+      <div class="mt-3">
+        <label class="text-xs opacity-70">音量</label>
+        <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.5" class="w-full" oninput="setVolume(this.value)">
+      </div>
+      <div class="mt-2 flex gap-2">
+        <button class="glass press rounded-pill px-3 py-1 text-sm flex-1" onclick="audioPlayPause()">播放/暂停</button>
+        <button class="glass press rounded-pill px-3 py-1 text-sm" onclick="toggleParticle()">粒子衬底</button>
+      </div>
+      <div class="mt-2 flex gap-2">
+        <button class="glass press rounded-pill px-3 py-1 text-sm flex-1" onclick="changeSpectrumStyle()">切换频谱样式</button>
+        <button class="glass press rounded-pill px-3 py-1 text-sm" onclick="toggleAudioPanel()">收起</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主内容区 -->
+  <div class="flex-1 relative overflow-auto">
+    <!-- 首页 -->
+    <div id="page-home" class="p-6">
+      <h2 class="text-2xl font-semibold mb-6">Vista 潜观工坊</h2>
+      <div class="flex flex-col gap-4">
+        <button class="glass press rounded-pill px-6 py-3 text-lg" onclick="switchPage('editor')">📝 新建文本</button>
+        <button class="glass press rounded-pill px-6 py-3 text-lg" onclick="switchPage('color')">🎨 新建色貌样本</button>
+      </div>
+    </div>
+
+    <!-- 文本编辑器 -->
+    <div id="page-editor" class="hidden p-4 h-full flex flex-col">
+      <textarea id="textInput" class="flex-1 w-full bg-transparent outline-none text-base p-2 resize-none" placeholder="在这里写下文案、随笔、摘抄、诗歌..."></textarea>
+      <div class="mt-3 flex flex-wrap gap-2">
+        <button class="glass press rounded-pill px-3 py-2 text-sm" onclick="saveTextSnapshot()">保存氛围快照</button>
+        <button class="glass press rounded-pill px-3 py-2 text-sm" onclick="previewMode()">排版预览</button>
+        <button class="glass press rounded-pill px-3 py-2 text-sm" onclick="exportTextCard()">导出文字卡片</button>
+        <button class="glass press rounded-pill px-3 py-2 text-sm" onclick="toggleTimer()">软计时器</button>
+        <button class="glass press rounded-pill px-3 py-2 text-sm" onclick="addNote()">添加备注</button>
+      </div>
+      <canvas id="textGraphCanvas" width="400" height="120" class="mt-3 w-full rounded-xl"></canvas>
+    </div>
+
+    <!-- 色貌观测页 -->
+    <div id="page-color" class="hidden p-4">
+      <h3 class="text-xl mb-4">色貌观测</h3>
+      <div class="flex flex-col gap-3">
+        <input type="color" id="colorPicker" oninput="addColor(this.value)">
+        <input class="glass rounded-pill px-3 py-2 outline-none" id="hexInput" placeholder="输入HEX色值 #ffffff">
+        <button class="glass press rounded-pill px-3 py-2" onclick="cameraPickColor()">📷 摄像头取色</button>
+      </div>
+      <div id="colorList" class="flex flex-wrap gap-2 mt-4"></div>
+      <div class="mt-4 flex flex-wrap gap-2">
+        <button class="glass press rounded-pill px-3 py-2" onclick="saveColorSnapshot()">保存色卡快照</button>
+        <button class="glass press rounded-pill px-3 py-2" onclick="exportColorCard()">导出色卡卡片</button>
+      </div>
+    </div>
+
+    <!-- 素材库 -->
+    <div id="page-library" class="hidden p-4">
+      <h3 class="text-xl mb-4">素材库</h3>
+      <div id="libraryWrap" class="flex flex-col gap-3"></div>
+      <div class="mt-4 flex gap-2">
+        <button class="glass press rounded-pill px-3 py-2 text-sm" onclick="importData()">导入备份</button>
+        <button class="glass press rounded-pill px-3 py-2 text-sm" onclick="exportAllData()">导出全部备份</button>
+      </div>
+    </div>
+
+    <!-- 对照台 -->
+    <div id="page-compare" class="hidden p-4">
+      <h3 class="text-xl mb-4">对照观测台</h3>
+      <div id="compareBoard" class="min-h-[400px] border border-dashed rounded-2xl p-4">
+        拖拽素材卡片到这里进行对比观测
+      </div>
+    </div>
+
+    <!-- 设置 -->
+    <div id="page-setting" class="hidden p-4">
+      <h3 class="text-xl mb-4">设置</h3>
+      <div class="flex flex-col gap-3">
+        <button class="glass press rounded-pill px-3 py-2" onclick="toggleDark()">切换深色/浅色</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部导航 -->
+  <div class="glass mx-4 mb-4 rounded-pill py-3 px-6 flex justify-around">
+    <button class="press text-sm" onclick="switchPage('home')">首页</button>
+    <button class="press text-sm" onclick="switchPage('editor')">编辑器</button>
+    <button class="press text-sm" onclick="switchPage('color')">色貌</button>
+    <button class="press text-sm" onclick="switchPage('library')">素材库</button>
+    <button class="press text-sm" onclick="switchPage('compare')">对照台</button>
+    <button class="press text-sm" onclick="switchPage('setting')">设置</button>
+  </div>
+</div>
+
+<!-- 粒子背景画布 -->
+<canvas id="particleCanvas" class="fixed inset-0 -z-10 pointer-events-none hidden"></canvas>
+
+<script src="app.js"></script>
+</body>
+</html>
