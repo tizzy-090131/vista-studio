@@ -57,6 +57,7 @@
   }
   #app{ position:relative; z-index:1; height:100%; display:flex; flex-direction:column; }
   .bg-particles{ position:fixed; inset:0; z-index:0; pointer-events:none; }
+
   .wrap{ width:100%; max-width:580px; margin:0 auto; }
 
   .glass{
@@ -204,15 +205,13 @@
   /* 叠放视图 */
   .snap-list.stack{ position:relative; }
   .snap-list.stack .post{
-    margin-top:-150px; box-shadow:0 12px 28px rgba(0,0,0,0.35);
-    transition:transform .3s ease, box-shadow .3s ease;
+    margin-top:-148px; box-shadow:0 12px 28px rgba(0,0,0,0.35);
+    transition:transform .55s cubic-bezier(.3,.72,.25,1), box-shadow .4s ease, filter .4s ease, opacity .5s ease;
   }
   .snap-list.stack .post:first-child{ margin-top:0; }
-  .post.front{ animation:frontUp .38s cubic-bezier(.2,.7,.25,1); }
-  @keyframes frontUp{
-    from{ transform:translate(22px, 18px) scale(.95); }
-    to{ transform:translate(0, 0) scale(1); }
-  }
+  .post.ghost{ opacity:.18; transition:opacity .5s ease; }
+  .post.moving{ box-shadow:0 20px 40px rgba(0,0,0,0.5); filter:brightness(1.03); }
+  .post.front{ box-shadow:0 20px 40px rgba(0,0,0,0.5); }
 
   /* 删除粒子消散 */
   .post.removing{ opacity:0; transform:scale(.92) rotate(-1.5deg); transition:opacity .5s ease, transform .5s ease; }
@@ -302,6 +301,7 @@
 </head>
 <body>
 <canvas id="bgParticles" class="bg-particles" aria-hidden="true"></canvas>
+
 <div id="app">
 
   <main class="viewport" id="viewport">
@@ -648,7 +648,7 @@ function drawOneSpectrum(canvas, arr, t){
     if(arr){
       const idx=Math.floor(i/SPEC_N*arr.length); v=arr[idx]/255;
     }else{
-      v=0.18+0.12*Math.abs(Math.sin(t*0.5+i*0.25))+0.05*Math.sin(t*0.3+i*0.12);
+      v=0.5;
     }
     specSmooth[i] += (v-specSmooth[i])*0.1;
     pts.push(specSmooth[i]);
@@ -660,8 +660,16 @@ function drawOneSpectrum(canvas, arr, t){
   ctx.beginPath();
   for(let i=0;i<SPEC_N;i++){
     const x=w*i/(SPEC_N-1);
-    const amp=Math.max(2, pts[i]*h*0.5);
-    const y=mid-amp;
+    // 整条线由多组正弦叠加，保证左右每一段都连续起伏
+    const wave = 0.5
+      + 0.34*Math.sin(i*0.45 + t*1.2)
+      + 0.20*Math.sin(i*0.90 - t*0.8)
+      + 0.12*Math.sin(i*1.70 + t*0.5);
+    // 基础起伏 + 音频能量加成；右侧能量低也保留明显摆动
+    const base = h*0.17;
+    const lift = pts[i]*h*0.40;
+    const amp = base + lift;
+    const y=mid - amp*(wave-0.5)*2;
     i?ctx.lineTo(x,y):ctx.moveTo(x,y);
   }
   ctx.stroke();
@@ -693,6 +701,24 @@ function getStamp(id){ return stamps.find(st=>st.id===id); }
 function toggleView(){
   viewMode = viewMode==="list" ? "stack" : "list";
   renderSnapshots();
+}
+
+function layoutStack(){
+  const eWrap=document.getElementById("entryList");
+  if(!eWrap) return;
+  const cards=[...eWrap.querySelectorAll(".post")];
+  const stepX=10, maxX=18, turn=2;
+  cards.forEach((c,k)=>{
+    let dx = k<=turn ? k*stepX : maxX-(k-turn)*stepX;
+    dx = Math.max(-maxX, Math.min(maxX, dx));
+    const dy = 0;
+    let sc = Math.max(0.9, 1-k*0.025);
+    const idx=Number(c.dataset.idx);
+    if(snapshots[idx]===frontRef) sc = Math.max(sc, 1.04);
+    c.classList.remove("ghost","moving");
+    c.style.zIndex=String(100-k);
+    c.style.transform=`translate(${dx}px, ${dy}px) scale(${sc})`;
+  });
 }
 
 function renderSnapshots(){
@@ -745,12 +771,13 @@ function renderSnapshots(){
         </div>${body}${foot}`;
     }
     if(stack){
-      // S 形蛇形排布：先向右下错开，到右缘转折后折返向左下
-      const stepX=18, maxX=36, stepY=15, turn=2;
+      // S 形蛇形排布：先向右下错开，到右缘转折后折返向左下；底部条带由负边距控制
+      const stepX=10, maxX=18, turn=2;
       let dx = k<=turn ? k*stepX : maxX-(k-turn)*stepX;
       dx = Math.max(-maxX, Math.min(maxX, dx));
-      const dy = k*stepY;
-      const sc = Math.max(0.9, 1-k*0.025);
+      const dy = 0;
+      let sc = Math.max(0.9, 1-k*0.025);
+      if(s===frontRef) sc = Math.max(sc, 1.04);
       el.style.zIndex=String(100-k);
       el.style.transform=`translate(${dx}px, ${dy}px) scale(${sc})`;
       if(s===frontRef) el.classList.add("front");
@@ -759,8 +786,25 @@ function renderSnapshots(){
     }
     el.addEventListener("click",(ev)=>{
       if(ev.target.closest(".snap-del")) return;
-      if(viewMode==="stack") frontRef=s;
-      openDetail(s);
+      if(viewMode==="stack"){
+        // 叠放状态：被点卡片缓慢上移到最顶，原顶部卡片变透明淡出，不打开详情
+        frontRef=s;
+        layoutStack(); // 先把所有卡片复位回堆叠位置，避免旧顶残留重叠
+        const cards=[...eWrap.querySelectorAll(".post")];
+        const topCard=cards[0];
+        if(topCard && topCard!==el) topCard.classList.add("ghost");
+        // 原地把被点卡片挪到最前，不重建 DOM，避免位置重排时抽一下
+        eWrap.insertBefore(el, eWrap.firstChild);
+        el.classList.add("moving");
+        el.style.zIndex="200";
+        el.style.transform="translate(0px, 0px) scale(1.04)";
+        setTimeout(()=>{
+          el.classList.remove("moving");
+          if(topCard && topCard!==el) topCard.classList.remove("ghost");
+        }, 580);
+      } else {
+        openDetail(s);
+      }
     });
     eWrap.appendChild(el);
   });
